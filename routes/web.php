@@ -6,6 +6,8 @@ use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PeriodController;
 use App\Http\Controllers\DivisionController;
 use App\Http\Controllers\PositionController;
+use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventMemberController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -18,12 +20,22 @@ Route::get('/dashboard', function () {
 
 Route::middleware(['auth', 'role:superadmin|pengurus'])->group(function () {
     Route::resource('members', MemberController::class);
+    
+    // Event Management (CUD)
+    Route::resource('events', EventController::class)->except(['index', 'show']);
+    Route::patch('/events/{event}/transition', [EventController::class, 'transition'])->name('events.transition');
+    Route::post('/events/{event}/members', [EventMemberController::class, 'store'])->name('events.members.store');
+    Route::delete('/events/{event}/members/{member}', [EventMemberController::class, 'destroy'])->name('events.members.destroy');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Events accessible to all auth users (view only)
+    Route::get('/events', [EventController::class, 'index'])->name('events.index');
+    Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
 });
 
 Route::middleware(['auth'])->prefix('organization')->name('organization.')->group(function () {

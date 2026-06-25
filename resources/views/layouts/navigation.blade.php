@@ -23,6 +23,9 @@
                     <x-nav-link :href="route('organization.index')" :active="request()->routeIs('organization.*')">
                         {{ __('Organization') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('events.index')" :active="request()->routeIs('events.*')">
+                        {{ __('Events') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -85,6 +88,9 @@
             @endrole
             <x-responsive-nav-link :href="route('organization.index')" :active="request()->routeIs('organization.*')">
                 {{ __('Organization') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('events.index')" :active="request()->routeIs('events.*')">
+                {{ __('Events') }}
             </x-responsive-nav-link>
         </div>
 
