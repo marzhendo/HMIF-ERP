@@ -20,6 +20,9 @@
                         {{ __('Members') }}
                     </x-nav-link>
                     @endrole
+                    <x-nav-link :href="route('organization.index')" :active="request()->routeIs('organization.*')">
+                        {{ __('Organization') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -80,6 +83,9 @@
                 {{ __('Members') }}
             </x-responsive-nav-link>
             @endrole
+            <x-responsive-nav-link :href="route('organization.index')" :active="request()->routeIs('organization.*')">
+                {{ __('Organization') }}
+            </x-responsive-nav-link>
         </div>
 
         <!-- Responsive Settings Options -->
