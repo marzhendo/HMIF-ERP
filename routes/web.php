@@ -5,18 +5,20 @@ use App\Http\Controllers\MemberController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\PeriodController;
 use App\Http\Controllers\DivisionController;
-use App\Http\Controllers\PositionController;
+use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\AssetController;
+use App\Http\Controllers\AssetLoanController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventMemberController;
+use App\Http\Controllers\PositionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware(['auth', 'role:superadmin|pengurus'])->group(function () {
     Route::resource('members', MemberController::class);
@@ -36,6 +38,47 @@ Route::middleware('auth')->group(function () {
     // Events accessible to all auth users (view only)
     Route::get('/events', [EventController::class, 'index'])->name('events.index');
     Route::get('/events/{event}', [EventController::class, 'show'])->name('events.show');
+    
+    // Finance module
+    Route::prefix('finance')->name('finance.')->group(function () {
+        // View — semua role
+        Route::get('/', [TransactionController::class, 'index'])->name('index');
+        Route::get('/export', [TransactionController::class, 'export'])->name('export');
+
+        // CUD — pengurus ke atas
+        Route::middleware('role:superadmin|pengurus')->group(function () {
+            Route::get('/create', [TransactionController::class, 'create'])->name('create');
+            Route::post('/', [TransactionController::class, 'store'])->name('store');
+            Route::delete('/{transaction}', [TransactionController::class, 'destroy'])->name('destroy');
+        });
+    });
+
+    // Inventory module
+    Route::prefix('inventory')->name('inventory.')->group(function () {
+        // View — semua role
+        Route::get('/', [AssetController::class, 'index'])->name('index');
+        Route::get('/{asset}', [AssetController::class, 'show'])->name('show');
+
+        // CUD aset + kelola loan — pengurus ke atas
+        Route::middleware('role:superadmin|pengurus')->group(function () {
+            Route::resource('assets', AssetController::class)
+                ->except(['index', 'show'])
+                ->names([
+                    'create' => 'assets.create',
+                    'store'  => 'assets.store',
+                    'edit'   => 'assets.edit',
+                    'update' => 'assets.update',
+                    'destroy'=> 'assets.destroy',
+                ]);
+
+            // Peminjaman
+            Route::get('/{asset}/loan/create', [AssetLoanController::class, 'create'])->name('loan.create');
+            Route::post('/{asset}/loan', [AssetLoanController::class, 'store'])->name('loan.store');
+
+            // Kembalikan
+            Route::patch('/loans/{loan}/return', [AssetLoanController::class, 'returnAsset'])->name('loan.return');
+        });
+    });
 });
 
 Route::middleware(['auth'])->prefix('organization')->name('organization.')->group(function () {

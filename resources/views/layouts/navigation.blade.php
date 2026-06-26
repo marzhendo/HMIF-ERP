@@ -26,6 +26,12 @@
                     <x-nav-link :href="route('events.index')" :active="request()->routeIs('events.*')">
                         {{ __('Events') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('finance.index')" :active="request()->routeIs('finance.*')">
+                        {{ __('Finance') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('inventory.index')" :active="request()->routeIs('inventory.*')">
+                        {{ __('Inventory') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -91,6 +97,12 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('events.index')" :active="request()->routeIs('events.*')">
                 {{ __('Events') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('finance.index')" :active="request()->routeIs('finance.*')">
+                {{ __('Finance') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('inventory.index')" :active="request()->routeIs('inventory.*')">
+                {{ __('Inventory') }}
             </x-responsive-nav-link>
         </div>
 
