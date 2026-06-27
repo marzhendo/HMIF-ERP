@@ -21,8 +21,14 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
             @if (session('success'))
-                <div class="mb-4 font-medium text-sm text-green-600 bg-green-100 p-3 rounded">
+                <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700">
                     {{ session('success') }}
+                </div>
+            @endif
+            
+            @if(session('error'))
+                <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700">
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -86,7 +92,7 @@
                     @if($transactions->isEmpty())
                         <div class="text-center py-8">
                             <h3 class="text-lg font-medium text-gray-900 mb-1">Belum ada transaksi</h3>
-                            <p class="text-gray-500 text-sm">Data keuangan yang sesuai dengan filter tidak ditemukan.</p>
+                            <div class="italic text-gray-500 text-sm">Data keuangan yang sesuai dengan filter tidak ditemukan.</div>
                         </div>
                     @else
                         <div class="overflow-x-auto">

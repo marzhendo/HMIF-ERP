@@ -18,6 +18,6 @@
 </div>
 
 <div class="flex items-center gap-4 mt-6">
-    <x-primary-button>{{ __('Save Position') }}</x-primary-button>
-    <a href="{{ route('organization.index') }}" class="text-gray-600 hover:text-gray-900 text-sm">Cancel</a>
+    <x-primary-button>{{ __('Simpan Jabatan') }}</x-primary-button>
+    <a href="{{ route('organization.index') }}" class="text-gray-600 hover:text-gray-900 text-sm">Batal</a>
 </div>

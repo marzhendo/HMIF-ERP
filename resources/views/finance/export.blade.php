@@ -22,11 +22,7 @@
         s/d 
         {{ $request->date_to ? \Carbon\Carbon::parse($request->date_to)->format('d/m/Y') : 'Akhir' }}
         <br>
-        @if($request->event_id)
-            Terkait Event: <strong>{{ $transactions->first()?->event?->name ?? 'Event Tidak Ditemukan' }}</strong>
-        @else
-            Terkait Event: Semua Event
-        @endif
+        Terkait Event: <strong>{{ $eventName }}</strong>
     </p>
 
     <table>

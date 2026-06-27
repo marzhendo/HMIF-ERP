@@ -17,7 +17,7 @@
                             <img src="{{ Storage::url($member->photo) }}" alt="Photo" class="w-48 h-48 object-cover rounded-full shadow-md">
                         @else
                             <div class="w-48 h-48 bg-gray-200 rounded-full flex items-center justify-center text-gray-500 shadow-md">
-                                No Photo
+                                Tidak Ada Foto
                             </div>
                         @endif
                         <span class="mt-4 px-3 py-1 rounded-full text-sm text-white {{ $member->status === 'aktif' ? 'bg-green-500' : ($member->status === 'alumni' ? 'bg-blue-500' : 'bg-gray-500') }}">
@@ -29,7 +29,7 @@
                         <table class="w-full text-left">
                             <tbody>
                                 <tr class="border-b">
-                                    <th class="py-3 text-gray-600 w-1/3">Name</th>
+                                    <th class="py-3 text-gray-600 w-1/3">Nama</th>
                                     <td class="py-3 font-semibold">{{ $member->name }}</td>
                                 </tr>
                                 <tr class="border-b">
@@ -41,21 +41,24 @@
                                     <td class="py-3">{{ $member->angkatan }}</td>
                                 </tr>
                                 <tr class="border-b">
-                                    <th class="py-3 text-gray-600">Division</th>
+                                    <th class="py-3 text-gray-600">Divisi</th>
                                     <td class="py-3">{{ $member->division ?? '-' }}</td>
                                 </tr>
                                 <tr class="border-b">
-                                    <th class="py-3 text-gray-600">Position</th>
+                                    <th class="py-3 text-gray-600">Jabatan</th>
                                     <td class="py-3">{{ $member->position ?? '-' }}</td>
                                 </tr>
                                 <tr>
-                                    <th class="py-3 text-gray-600">Phone</th>
+                                    <th class="py-3 text-gray-600">No. Telepon</th>
                                     <td class="py-3">{{ $member->phone ?? '-' }}</td>
                                 </tr>
                             </tbody>
                         </table>
 
                         <div class="mt-6 flex gap-2">
+                            <a href="{{ route('members.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-300 border border-transparent rounded-md font-semibold text-xs text-gray-800 uppercase tracking-widest hover:bg-gray-400">
+                                Kembali
+                            </a>
                             <a href="{{ route('members.edit', $member) }}" class="inline-flex items-center px-4 py-2 bg-yellow-600 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-yellow-500">
                                 Edit
                             </a>
