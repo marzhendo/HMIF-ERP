@@ -4,6 +4,7 @@
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
                 {{ __('Tambah Aset Baru') }}
             </h2>
+            <a href="{{ route('inventory.index') }}" class="text-gray-600 hover:text-gray-900 underline text-sm">Kembali ke daftar</a>
         </div>
     </x-slot>
 
@@ -13,7 +14,7 @@
                 <div class="p-6 text-gray-900">
                     
                     @if ($errors->any())
-                        <div class="mb-4 font-medium text-sm text-red-600 bg-red-100 p-3 rounded">
+                        <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700">
                             <ul class="list-disc list-inside">
                                 @foreach ($errors->all() as $error)
                                     <li>{{ $error }}</li>

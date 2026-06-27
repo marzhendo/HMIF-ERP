@@ -2,11 +2,11 @@
     <x-slot name="header">
         <div class="flex justify-between items-center">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                {{ __('Organizational Structure') }}
+                {{ __('Struktur Organisasi') }}
             </h2>
             @role('superadmin|pengurus')
             <a href="{{ route('organization.periods.index') }}" class="inline-flex items-center px-4 py-2 bg-gray-800 border border-transparent rounded-md font-semibold text-xs text-white uppercase tracking-widest hover:bg-gray-700">
-                Manage Periods
+                Kelola Periode
             </a>
             @endrole
         </div>
@@ -17,7 +17,7 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     @if (session('success'))
-                        <div class="mb-4 font-medium text-sm text-green-600 bg-green-100 p-3 rounded">
+                        <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700">
                             {{ session('success') }}
                         </div>
                     @endif

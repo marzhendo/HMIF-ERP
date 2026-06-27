@@ -104,7 +104,12 @@ class TransactionController extends Controller
         ];
         $summary['balance'] = $summary['total_income'] - $summary['total_expense'];
 
-        $pdf = Pdf::loadView('finance.export', compact('transactions', 'summary', 'request'));
+        $eventName = 'Semua Event';
+        if ($request->event_id) {
+            $eventName = Event::find($request->event_id)?->name ?? 'Event Tidak Ditemukan';
+        }
+
+        $pdf = Pdf::loadView('finance.export', compact('transactions', 'summary', 'request', 'eventName'));
 
         return $pdf->download('laporan-keuangan-hmif-' . now()->format('Ymd') . '.pdf');
     }

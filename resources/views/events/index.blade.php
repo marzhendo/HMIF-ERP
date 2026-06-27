@@ -17,8 +17,14 @@
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
                     @if (session('success'))
-                        <div class="mb-4 font-medium text-sm text-green-600 bg-green-100 p-3 rounded">
+                        <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700">
                             {{ session('success') }}
+                        </div>
+                    @endif
+                    
+                    @if(session('error'))
+                        <div class="mb-6 p-4 bg-red-50 border-l-4 border-red-500 text-red-700">
+                            {{ session('error') }}
                         </div>
                     @endif
 
@@ -61,7 +67,7 @@
                     @if($events->isEmpty())
                         <div class="text-center py-10">
                             <h3 class="text-lg font-medium text-gray-900 mb-2">Belum ada program kerja</h3>
-                            <p class="text-gray-500">Silakan tambahkan program kerja baru untuk periode ini.</p>
+                            <div class="italic text-gray-500">Silakan tambahkan program kerja baru untuk periode ini.</div>
                         </div>
                     @else
                         <div class="overflow-x-auto">

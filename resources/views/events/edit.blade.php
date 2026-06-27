@@ -1,12 +1,15 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex justify-between items-center">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                Edit Program Kerja: {{ $event->name }}
-            </h2>
-            <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold border">
-                Status saat ini: {{ ucfirst($event->status) }}
-            </span>
+            <div class="flex items-center gap-4">
+                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+                    Edit Program Kerja: {{ $event->name }}
+                </h2>
+                <span class="px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-xs font-bold border">
+                    Status saat ini: {{ ucfirst($event->status) }}
+                </span>
+            </div>
+            <a href="{{ route('events.show', $event) }}" class="text-gray-600 hover:text-gray-900 underline text-sm">Kembali ke detail</a>
         </div>
     </x-slot>
 

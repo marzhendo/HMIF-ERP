@@ -6,7 +6,7 @@
     </div>
 
     <div>
-        <x-input-label for="name" value="Name" />
+        <x-input-label for="name" value="Nama" />
         <x-text-input id="name" name="name" type="text" class="mt-1 block w-full" :value="old('name', $member->name ?? '')" required />
         <x-input-error class="mt-2" :messages="$errors->get('name')" />
     </div>
@@ -28,25 +28,25 @@
     </div>
 
     <div>
-        <x-input-label for="division" value="Division" />
+        <x-input-label for="division" value="Divisi" />
         <x-text-input id="division" name="division" type="text" class="mt-1 block w-full" :value="old('division', $member->division ?? '')" />
         <x-input-error class="mt-2" :messages="$errors->get('division')" />
     </div>
 
     <div>
-        <x-input-label for="position" value="Position" />
+        <x-input-label for="position" value="Jabatan" />
         <x-text-input id="position" name="position" type="text" class="mt-1 block w-full" :value="old('position', $member->position ?? '')" />
         <x-input-error class="mt-2" :messages="$errors->get('position')" />
     </div>
 
     <div>
-        <x-input-label for="phone" value="Phone" />
+        <x-input-label for="phone" value="No. Telepon" />
         <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full" :value="old('phone', $member->phone ?? '')" />
         <x-input-error class="mt-2" :messages="$errors->get('phone')" />
     </div>
 
     <div>
-        <x-input-label for="photo" value="Photo" />
+        <x-input-label for="photo" value="Foto" />
         <input id="photo" name="photo" type="file" class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-gray-50 file:text-gray-700 hover:file:bg-gray-100" />
         <x-input-error class="mt-2" :messages="$errors->get('photo')" />
         @if(isset($member) && $member->photo)
@@ -59,9 +59,9 @@
 
 <div class="flex items-center justify-end mt-6">
     <a href="{{ route('members.index') }}" class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 mr-4">
-        Cancel
+        Batal
     </a>
     <x-primary-button>
-        {{ isset($member) ? 'Update Member' : 'Save Member' }}
+        {{ isset($member) ? 'Update Anggota' : 'Simpan Anggota' }}
     </x-primary-button>
 </div>

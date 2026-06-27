@@ -21,7 +21,7 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             
             @if (session('success'))
-                <div class="font-medium text-sm text-green-600 bg-green-100 p-3 rounded">
+                <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700">
                     {{ session('success') }}
                 </div>
             @endif
