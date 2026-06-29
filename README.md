@@ -1,58 +1,184 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HMIF ERP — Sistem Informasi Organisasi Mahasiswa
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> Enterprise Resource Planning berbasis web untuk Himpunan Mahasiswa Teknik Informatika (HMIF), dibangun dengan Laravel 11 + Blade + Tailwind CSS.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Tentang Proyek
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+HMIF ERP adalah sistem informasi organisasi yang mengelola seluruh operasional HMIF dalam satu platform terintegrasi. Proyek ini dibangun sebagai portofolio untuk memahami pola pengembangan sistem ERP — khususnya relasi lintas modul, role-based access control, dan audit trail.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Yang membedakan sistem ini dari CRUD biasa adalah **keterhubungan antar modul**: satu data member menjadi anchor untuk event, keuangan, dan peminjaman aset. Perubahan di satu modul berdampak ke modul lain secara otomatis.
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Fitur Utama
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 🧑‍💼 Member Management
+- CRUD data anggota dengan upload foto profil
+- Filter by status (aktif / alumni / non-aktif) dan angkatan
+- Soft delete — data tidak benar-benar terhapus dari database
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 🏛️ Organizational Structure
+- Manajemen periode kepengurusan (hanya satu periode aktif di satu waktu)
+- Struktur divisi dan jabatan per periode
+- Org chart visual dengan grid responsif
+- Eager loading untuk mencegah N+1 query
 
-## Agentic Development
+### 📋 Event & Program Kerja
+- Status pipeline: `draft → approved → running → done → cancelled`
+- Transisi status dengan validasi server-side (transisi tidak valid ditolak 403/422)
+- Wajib mengisi evaluasi saat mark as done
+- Manajemen susunan panitia via pivot table `event_members`
+- Menggunakan `syncWithoutDetaching()` untuk mencegah duplikat panitia
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 💰 Financial Management
+- Pencatatan transaksi pemasukan dan pengeluaran
+- Saldo dihitung otomatis dari agregasi transaksi — tidak ada kolom saldo (prinsip akuntansi)
+- Filter by tipe, event, dan rentang tanggal
+- Summary cards yang mencerminkan data sesuai filter aktif
+- Export laporan keuangan ke PDF dengan filter terusan
+- Audit trail: transaksi tidak bisa diedit, hanya dihapus dan dibuat ulang
 
-```bash
-composer require laravel/boost --dev
+### 📦 Inventory & Asset
+- CRUD aset dengan soft delete
+- Sistem peminjaman: status aset berubah otomatis saat dipinjam/dikembalikan
+- Menangani aset dengan quantity > 1 (status `borrowed` hanya kembali ke `available` jika semua loan aktif dikembalikan)
+- Overdue detection: `scopeOverdue()` dan helper `isOverdue()` per loan
+- Proteksi: aset tidak bisa dihapus jika masih ada loan aktif
 
-php artisan boost:install
+### 📊 Dashboard
+- Summary cards real-time: Anggota Aktif, Proker Berjalan, Saldo Kas, Aset Dipinjam
+- Overdue alert otomatis jika ada aset melewati jatuh tempo
+- Tabel ringkasan 5 proker aktif dan 5 transaksi terbaru
+- Greeting user + nama periode aktif di header
+
+---
+
+## Tech Stack
+
+| Layer | Teknologi |
+|---|---|
+| Backend | PHP 8.3 + Laravel 11 |
+| Frontend | Blade Templating + Tailwind CSS |
+| Database | MySQL (via Laragon) |
+| Auth | Laravel Breeze (session-based) |
+| RBAC | `spatie/laravel-permission` |
+| PDF Export | `barryvdh/laravel-dompdf` |
+
+---
+
+## Arsitektur & Pola yang Diterapkan
+
+**Role-Based Access Control**
+Tiga role: `superadmin`, `pengurus`, `anggota`. Middleware Spatie diaplikasikan di level route group, bukan per controller method.
+
+**Audit Trail Keuangan**
+Tidak ada route `edit`/`update` untuk transaksi. Kesalahan input diselesaikan dengan hapus + catat ulang — mengikuti praktik pembukuan standar.
+
+**Status Machine**
+Event menggunakan `TRANSITIONS` map statis untuk mendefinisikan transisi yang valid per status. `canTransitionTo()` menjadi satu-satunya gate untuk perubahan status — tidak ada bypass via form biasa.
+
+**Saldo sebagai Computed Value**
+Saldo kas tidak disimpan sebagai kolom — selalu dihitung dari `SUM(income) - SUM(expense)`. Menghilangkan risiko inkonsistensi data.
+
+**Eager Loading Konsisten**
+Semua halaman yang menampilkan relasi menggunakan `->with([...])` untuk mencegah N+1 query. Diverifikasi manual selama development.
+
+**Denormalisasi Terkontrol**
+Status aset (`available`/`borrowed`) disimpan sebagai kolom untuk performa filter di index, tetapi selalu di-update secara sinkron di `AssetLoanController` saat loan dibuat atau dikembalikan.
+
+---
+
+## Schema Database
+
+```
+users              ──→ members (1:1)
+periods            ──→ divisions (1:many)
+divisions          ──→ positions (1:many)
+positions          ──→ members (many:1)
+divisions          ──→ events (1:many)
+members            ──→ events (many:many via event_members)
+events             ──→ transactions (1:many, nullable)
+events             ──→ asset_loans (1:many, nullable)
+members            ──→ transactions (1:many, recorded_by)
+assets             ──→ asset_loans (1:many)
+members            ──→ asset_loans (1:many)
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+---
 
-## Contributing
+## Cara Menjalankan
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Prasyarat:** PHP 8.2+, Composer, Node.js, MySQL (Laragon direkomendasikan)
 
-## Code of Conduct
+```bash
+# Clone repositori
+git clone https://github.com/username/hmif-erp.git
+cd hmif-erp
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+# Install dependencies
+composer install
+npm install && npm run build
 
-## Security Vulnerabilities
+# Setup environment
+cp .env.example .env
+php artisan key:generate
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+# Konfigurasi database di .env
+# DB_DATABASE=hmif_erp
 
-## License
+# Migrasi dan seeder
+php artisan migrate
+php artisan db:seed
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Storage link untuk upload file
+php artisan storage:link
+
+# Jalankan server
+php artisan serve
+```
+
+**Default credentials setelah seeding:**
+- Email: `admin@hmif.com`
+- Password: `password`
+- Role: `superadmin`
+
+---
+
+## Struktur Modul
+
+```
+app/
+├── Http/
+│   ├── Controllers/
+│   │   ├── DashboardController.php
+│   │   ├── MemberController.php
+│   │   ├── OrganizationController.php
+│   │   ├── PeriodController.php
+│   │   ├── DivisionController.php
+│   │   ├── PositionController.php
+│   │   ├── EventController.php
+│   │   ├── EventMemberController.php
+│   │   ├── TransactionController.php
+│   │   ├── AssetController.php
+│   │   └── AssetLoanController.php
+│   └── Requests/          # Form Request validation per aksi
+└── Models/
+    ├── Member.php
+    ├── Period.php
+    ├── Division.php
+    ├── Position.php
+    ├── Event.php
+    ├── Transaction.php
+    ├── Asset.php
+    └── AssetLoan.php
+```
+
+---
+
+## Development Notes
+
+Proyek ini dibangun menggunakan pendekatan **Spec Driven Development** dengan AI agent (Antigravity IDE). Setiap fase dimulai dengan PRD dan implementation plan yang diaudit sebelum eksekusi — memastikan arsitektur dipikirkan sebelum kode ditulis, bukan sebaliknya.
+
+File `AGENTS.md` dan `SKILLS.md` di root proyek mendefinisikan konteks project dan pattern Laravel yang digunakan agent secara konsisten di seluruh fase.
