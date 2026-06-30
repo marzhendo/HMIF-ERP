@@ -2,6 +2,8 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
+    <p class="text-sm text-gray-500 text-center mt-1 mb-6">Sistem Informasi Organisasi HMIF</p>
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
 

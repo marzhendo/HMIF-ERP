@@ -5,8 +5,9 @@
             <div class="flex">
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
+                        <img src="{{ asset('images/hmif-logo.svg') }}" alt="HMIF Logo" class="h-8 w-auto">
+                        <span class="font-bold text-sm tracking-wide text-gray-800 dark:text-white">HMIF ERP</span>
                     </a>
                 </div>
 
