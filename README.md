@@ -50,6 +50,11 @@ Yang membedakan sistem ini dari CRUD biasa adalah **keterhubungan antar modul**:
 ### 📊 Dashboard
 - Summary cards real-time: Anggota Aktif, Proker Berjalan, Saldo Kas, Aset Dipinjam
 - Overdue alert otomatis jika ada aset melewati jatuh tempo
+- Visualisasi data interaktif (Chart.js):
+  - Bar chart: Pemasukan vs Pengeluaran (6 bulan terakhir)
+  - Donut chart: Distribusi Status Proker
+  - Bar chart: Distribusi Anggota per Divisi
+  - Line chart: Tren Saldo Kas (Kumulatif)
 - Tabel ringkasan 5 proker aktif dan 5 transaksi terbaru
 - Greeting user + nama periode aktif di header
 
@@ -65,6 +70,13 @@ Yang membedakan sistem ini dari CRUD biasa adalah **keterhubungan antar modul**:
 | Auth | Laravel Breeze (session-based) |
 | RBAC | `spatie/laravel-permission` |
 | PDF Export | `barryvdh/laravel-dompdf` |
+| Chart | Chart.js (CDN) |
+
+---
+
+## Identitas Visual
+
+Sistem menggunakan identitas visual HMIF: logo resmi di navbar dan halaman login, warna aksen kuning brand (`#F1CD50` / Tailwind `yellow-400`) untuk elemen interaktif (*active state*, tombol *primary*), dan *dynamic page title* per halaman.
 
 ---
 
@@ -174,6 +186,12 @@ app/
     ├── Asset.php
     └── AssetLoan.php
 ```
+
+---
+
+## Panduan Pengguna
+
+Untuk panduan penggunaan sistem (bukan untuk developer), lihat [USER_GUIDE.md](USER_GUIDE.md).
 
 ---
 

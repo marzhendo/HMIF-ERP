@@ -155,6 +155,214 @@
                 </div>
             </div>
 
+            <!-- Section Charts Phase 7 -->
+            <div class="mt-8 mb-4">
+                <h3 class="text-xl font-bold text-gray-900 border-b pb-2">Visualisasi Data</h3>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Pemasukan vs Pengeluaran -->
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Pemasukan vs Pengeluaran (6 Bulan)</h3>
+                    </div>
+                    @if($monthlyFinance->isEmpty())
+                        <div class="p-6 flex items-center justify-center h-64 bg-gray-50">
+                            <p class="text-gray-400 italic">Belum ada data transaksi untuk ditampilkan.</p>
+                        </div>
+                    @else
+                        <div class="p-4">
+                            <canvas id="financeChart" height="200"></canvas>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Distribusi Status Proker -->
+                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                    <div class="p-6 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-900">Distribusi Status Proker</h3>
+                    </div>
+                    @if($eventStatusDistribution->isEmpty())
+                        <div class="p-6 flex items-center justify-center h-64 bg-gray-50">
+                            <p class="text-gray-400 italic">Belum ada proker untuk ditampilkan.</p>
+                        </div>
+                    @else
+                        <div class="p-4 flex justify-center">
+                            <canvas id="statusChart" height="200"></canvas>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Anggota per Divisi -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
+                <div class="p-6 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Distribusi Anggota per Divisi (Periode Aktif)</h3>
+                </div>
+                @if($membersByDivision->isEmpty())
+                    <div class="p-6 flex items-center justify-center h-48 bg-gray-50">
+                        <p class="text-gray-400 italic">Belum ada divisi atau anggota di periode aktif ini.</p>
+                    </div>
+                @else
+                    <div class="p-4">
+                        <canvas id="membersChart" height="100"></canvas>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Tren Saldo Kas -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6 border-b border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-900">Tren Saldo Kas (Kumulatif)</h3>
+                </div>
+                @if($balanceTrend->isEmpty())
+                    <div class="p-6 flex items-center justify-center h-48 bg-gray-50">
+                        <p class="text-gray-400 italic">Belum ada transaksi untuk ditampilkan.</p>
+                    </div>
+                @else
+                    <div class="p-4">
+                        <canvas id="balanceChart" height="100"></canvas>
+                    </div>
+                @endif
+            </div>
+            
         </div>
     </div>
+
+    <!-- Chart.js CDN (Loaded only in Dashboard) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        const monthlyFinanceData = @json($monthlyFinance);
+        const eventStatusData = @json($eventStatusDistribution);
+        const membersByDivisionData = @json($membersByDivision);
+        const balanceTrendData = @json($balanceTrend);
+
+        // 1. Finance Chart (Pemasukan vs Pengeluaran)
+        if (monthlyFinanceData.length > 0) {
+            const financeCtx = document.getElementById('financeChart');
+            if (financeCtx) {
+                new Chart(financeCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: monthlyFinanceData.map(d => d.month),
+                        datasets: [
+                            {
+                                label: 'Pemasukan',
+                                data: monthlyFinanceData.map(d => d.income),
+                                backgroundColor: '#22C55E' // green-500
+                            },
+                            {
+                                label: 'Pengeluaran',
+                                data: monthlyFinanceData.map(d => d.expense),
+                                backgroundColor: '#EF4444' // red-500
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    callback: (value) => 'Rp ' + value.toLocaleString('id-ID')
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // 2. Status Proker (Donut)
+        if (Object.keys(eventStatusData).length > 0) {
+            const statusCtx = document.getElementById('statusChart');
+            if (statusCtx) {
+                // Tailwind colors matched exactly from events/index.blade.php (badge colors)
+                const statusColors = {
+                    draft: '#6B7280',     // gray-500
+                    approved: '#3B82F6',  // blue-500
+                    running: '#EAB308',   // yellow-500
+                    done: '#22C55E',      // green-500
+                    cancelled: '#EF4444'  // red-500
+                };
+                const statusLabels = Object.keys(eventStatusData);
+                
+                new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: statusLabels.map(s => s.charAt(0).toUpperCase() + s.slice(1)),
+                        datasets: [{
+                            data: Object.values(eventStatusData),
+                            backgroundColor: statusLabels.map(s => statusColors[s] || '#9CA3AF')
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
+                });
+            }
+        }
+
+        // 3. Anggota per Divisi (Horizontal Bar)
+        if (membersByDivisionData.length > 0) {
+            const membersCtx = document.getElementById('membersChart');
+            if (membersCtx) {
+                new Chart(membersCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: membersByDivisionData.map(d => d.name),
+                        datasets: [{
+                            label: 'Jumlah Anggota',
+                            data: membersByDivisionData.map(d => d.positions_count),
+                            backgroundColor: '#F1CD50' // HMIF Brand Yellow
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: {
+                            x: {
+                                ticks: { stepSize: 1 }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // 4. Tren Saldo Kas (Line)
+        if (balanceTrendData.length > 0) {
+            const balanceCtx = document.getElementById('balanceChart');
+            if (balanceCtx) {
+                new Chart(balanceCtx, {
+                    type: 'line',
+                    data: {
+                        labels: balanceTrendData.map(d => d.date),
+                        datasets: [{
+                            label: 'Saldo Kas Kumulatif',
+                            data: balanceTrendData.map(d => d.balance),
+                            borderColor: '#3B82F6', // blue-500
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            fill: true,
+                            tension: 0.2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'bottom' } },
+                        scales: {
+                            y: {
+                                ticks: {
+                                    callback: (value) => 'Rp ' + value.toLocaleString('id-ID')
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    </script>
 </x-app-layout>
